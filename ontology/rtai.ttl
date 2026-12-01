@@ -1,0 +1,298 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rt: <https://github.com/nkllon/rtai#> .
+
+<https://github.com/nkllon/rtai> a owl:Ontology ;
+    dct:license <https://spdx.org/licenses/Apache-2.0> ;
+    dct:title "Relative Technological Advantage Index" ;
+    owl:versionInfo "0.1.0-draft" .
+
+rt:Announced a owl:NamedIndividual .
+
+rt:Claimed a owl:NamedIndividual .
+
+rt:Commercial a owl:NamedIndividual .
+
+rt:Contradicts a owl:NamedIndividual .
+
+rt:Experimental a owl:NamedIndividual .
+
+rt:FinancialOutcome a owl:Class ;
+    rdfs:subClassOf rt:Observation .
+
+rt:HypothesisAssessment a owl:Class .
+
+rt:Inconclusive a owl:NamedIndividual .
+
+rt:Inferred a owl:NamedIndividual .
+
+rt:Measured a owl:NamedIndividual .
+
+rt:Preview a owl:NamedIndividual .
+
+rt:ScarcityPremiumObservation a owl:Class ;
+    rdfs:subClassOf rt:Observation ;
+    owl:disjointWith rt:RelativeAdvantageObservation .
+
+rt:Supports a owl:NamedIndividual .
+
+rt:TechnologicalAdvantageTimeSeries a owl:Class .
+
+rt:V01 a rt:MeasurementSpecification ;
+    rt:eligibility "Use the same workload, protocol revision, limits, and unit for all numeric inputs. Use measured, commercial observations observed by effectiveAt and valid in [validFrom, validTo), with publication no later than asOf. Replay uses public publication time, preserving ingestion time for audit. Select the highest eligible measured value from the supplied snapshot, allowing ties. Every eligible rival observation in that snapshot must be included; reconcile multiple eligible observations per rival before comparison. Explicitly mark each rival with no comparable observation as a coverage gap. Missing subject or all alternative observations leave the component undefined. A gap supplies no numerical value." ;
+    rt:formula "A = ln(numerator / denominator)" ;
+    rt:metric rt:Ecosystem,
+        rt:EnergyEfficiency,
+        rt:InnovationPipeline,
+        rt:LifecycleCostEfficiency,
+        rt:ScalingEfficiency,
+        rt:Throughput ;
+    rt:replayPolicy """Evidence corrections carry new identities and link to the prior
+record. Retain both records. At an as-of cutoff exclude the superseded record where a
+publicly known successor covers the effective time. Historical replay requires the
+retained snapshot and the original protocol and cohort revision.""" ;
+    rt:representation """The exact positive numerator and denominator are normative;
+the natural logarithm is a display/analysis projection. Values above, equal to, and below
+parity correspond to positive, zero, and negative logarithms. Keep qualitative evidence
+separate from numeric components. Preserve technology, scarcity and ecosystem signals
+as independent constructs. Composite weighting is deferred.""" ;
+    rt:trendPolicy """Use one workload, subject system, metric, protocol revision and cohort
+version per directly comparable series. For adjacent times velocity is change in log
+advantage divided by elapsed time. Acceleration is the difference of adjacent velocities
+divided by their midpoint time difference. A methodology or cohort change starts a new
+series unless a separately validated bridge is available.""" .
+
+rt:alternativeObservation a owl:ObjectProperty ;
+    rdfs:range rt:BenchmarkObservation .
+
+rt:asOf a owl:DatatypeProperty .
+
+rt:availability a owl:ObjectProperty .
+
+rt:baseline a owl:DatatypeProperty .
+
+rt:claim a owl:DatatypeProperty .
+
+rt:cohort a owl:ObjectProperty ;
+    rdfs:range rt:Cohort .
+
+rt:cohortVersion a owl:ObjectProperty ;
+    rdfs:range rt:CohortVersion .
+
+rt:commitment a owl:ObjectProperty ;
+    rdfs:domain rt:MilestoneEvidence ;
+    rdfs:range rt:RoadmapCommitment .
+
+rt:commitmentDue a owl:DatatypeProperty ;
+    rdfs:domain rt:RoadmapCommitment .
+
+rt:coverageGap a owl:ObjectProperty ;
+    rdfs:range rt:ComputeSystem .
+
+rt:denominator a owl:DatatypeProperty .
+
+rt:developedBy a owl:ObjectProperty ;
+    rdfs:domain rt:Architecture ;
+    rdfs:range rt:TechnologySupplier .
+
+rt:disposition a owl:ObjectProperty .
+
+rt:effectiveAt a owl:DatatypeProperty .
+
+rt:eligibility a owl:DatatypeProperty .
+
+rt:evaluation a owl:ObjectProperty ;
+    rdfs:range rt:ResearchProtocol .
+
+rt:evaluationMethod a owl:DatatypeProperty .
+
+rt:evidence a owl:ObjectProperty ;
+    rdfs:range rt:EvidenceRecord .
+
+rt:evidenceClass a owl:ObjectProperty .
+
+rt:falsifier a owl:DatatypeProperty .
+
+rt:formula a owl:DatatypeProperty .
+
+rt:horizonQuarters a owl:DatatypeProperty .
+
+rt:hypothesis a owl:ObjectProperty ;
+    rdfs:range rt:Hypothesis .
+
+rt:includesGeneration a owl:ObjectProperty ;
+    rdfs:domain rt:ComputeSystem ;
+    rdfs:range rt:ProductGeneration .
+
+rt:ingestedAt a owl:DatatypeProperty .
+
+rt:latencyMs a owl:DatatypeProperty .
+
+rt:maxLatencyMs a owl:DatatypeProperty .
+
+rt:member a owl:ObjectProperty ;
+    rdfs:range rt:ComputeSystem .
+
+rt:metric a owl:ObjectProperty ;
+    rdfs:range rt:Metric .
+
+rt:minQuality a owl:DatatypeProperty .
+
+rt:numerator a owl:DatatypeProperty .
+
+rt:observedAlternative a owl:ObjectProperty ;
+    rdfs:range rt:BenchmarkObservation .
+
+rt:observedAt a owl:DatatypeProperty .
+
+rt:offering a owl:ObjectProperty ;
+    rdfs:domain rt:PriceObservation ;
+    rdfs:range rt:CommercialOffering .
+
+rt:outcome a owl:DatatypeProperty .
+
+rt:point a owl:ObjectProperty ;
+    rdfs:range rt:RelativeAdvantageObservation .
+
+rt:protocol a owl:ObjectProperty ;
+    rdfs:range rt:MeasurementProtocol .
+
+rt:publishedAt a owl:DatatypeProperty .
+
+rt:purchaseTerms a owl:DatatypeProperty ;
+    rdfs:domain rt:CommercialOffering .
+
+rt:quality a owl:DatatypeProperty .
+
+rt:realizes a owl:ObjectProperty ;
+    rdfs:domain rt:ProductGeneration ;
+    rdfs:range rt:Architecture .
+
+rt:replayPolicy a owl:DatatypeProperty .
+
+rt:representation a owl:DatatypeProperty .
+
+rt:sourceURI a owl:ObjectProperty .
+
+rt:subjectObservation a owl:ObjectProperty ;
+    rdfs:range rt:BenchmarkObservation .
+
+rt:subjectSystem a owl:ObjectProperty ;
+    rdfs:range rt:ComputeSystem .
+
+rt:supersedes a owl:ObjectProperty ;
+    rdfs:domain rt:EvidenceRecord ;
+    rdfs:range rt:EvidenceRecord .
+
+rt:supplier a owl:ObjectProperty ;
+    rdfs:range rt:TechnologySupplier .
+
+rt:system a owl:ObjectProperty ;
+    rdfs:range rt:ComputeSystem .
+
+rt:trendPolicy a owl:DatatypeProperty .
+
+rt:uncertainty a owl:DatatypeProperty .
+
+rt:unit a owl:ObjectProperty .
+
+rt:unitLabel a owl:DatatypeProperty .
+
+rt:validFrom a owl:DatatypeProperty .
+
+rt:validTo a owl:DatatypeProperty .
+
+rt:value a owl:DatatypeProperty .
+
+rt:workload a owl:ObjectProperty ;
+    rdfs:range rt:Workload .
+
+rt:Cohort a owl:Class .
+
+rt:CohortVersion a owl:Class .
+
+rt:Ecosystem a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Document portability, deployment burden, support and switching costs as evidence." ;
+    rt:unit rt:Qualitative .
+
+rt:EcosystemPremiumObservation a owl:Class ;
+    rdfs:subClassOf rt:Observation .
+
+rt:EnergyEfficiency a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Useful completed workload units per joule under the same protocol-defined system boundary." ;
+    rt:unit rt:UnitsPerJoule .
+
+rt:Fraction rt:unitLabel "dimensionless fraction" .
+
+rt:Hypothesis a owl:Class .
+
+rt:InnovationPipeline a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Track roadmap commitments and milestone evidence independently of commercial measurements." ;
+    rt:unit rt:Qualitative .
+
+rt:LifecycleCostEfficiency a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Useful completed workload units per lifecycle USD, with a shared currency basis, utilization, horizon and cost boundary." ;
+    rt:unit rt:UnitsPerLifecycleUSD .
+
+rt:MeasurementProtocol a owl:Class ;
+    rdfs:comment "Immutable method revision, including workload comparability, quality and latency limits, and metric-unit conventions." .
+
+rt:MeasurementSpecification a owl:Class .
+
+rt:MilestoneEvidence a owl:Class ;
+    rdfs:subClassOf rt:Observation .
+
+rt:PriceObservation a owl:Class ;
+    rdfs:subClassOf rt:Observation .
+
+rt:ResearchProtocol a owl:Class .
+
+rt:ScalingEfficiency a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Multi-accelerator speedup divided by accelerator count under the same reference configuration and scale." ;
+    rt:unit rt:Fraction .
+
+rt:Throughput a owl:NamedIndividual,
+        rt:Metric ;
+    rdfs:comment "Completed workload units per second under the declared quality and latency limits." ;
+    rt:unit rt:UnitsPerSecond .
+
+rt:UnitsPerJoule rt:unitLabel "workload units per joule" .
+
+rt:UnitsPerLifecycleUSD rt:unitLabel "workload units per lifecycle USD" .
+
+rt:UnitsPerSecond rt:unitLabel "workload units per second" .
+
+rt:Workload a owl:Class .
+
+rt:Architecture a owl:Class .
+
+rt:CommercialOffering a owl:Class .
+
+rt:ProductGeneration a owl:Class .
+
+rt:Qualitative a owl:NamedIndividual .
+
+rt:RelativeAdvantageObservation a owl:Class ;
+    owl:disjointWith rt:EcosystemPremiumObservation .
+
+rt:RoadmapCommitment a owl:Class .
+
+rt:TechnologySupplier a owl:Class .
+
+rt:BenchmarkObservation a owl:Class ;
+    rdfs:subClassOf rt:Observation .
+
+rt:EvidenceRecord a owl:Class .
+
+rt:ComputeSystem a owl:Class ;
+    rdfs:comment "A specified hardware and software configuration." .
+
+rt:Observation a owl:Class .
+
+rt:Metric a owl:Class .

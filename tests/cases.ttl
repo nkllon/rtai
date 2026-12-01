@@ -1,0 +1,134 @@
+@prefix ex: <https://example.org/rtai/synthetic/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rt: <https://github.com/nkllon/rtai#> .
+@prefix t: <urn:rtai:conformance:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+t:CT01 a t:Case ;
+    t:add ( ex:p rt:workload ex:anotherTask ) ;
+    t:rejects rt:ComparableInputs ;
+    t:remove ( ex:p rt:workload ex:task ) .
+
+t:CT02 a t:Case ;
+    t:add ( ex:p rt:evidence ex:correction ) ;
+    t:rejects rt:PointInTimeInputs ;
+    t:remove ( ex:p rt:evidence ex:original ) .
+
+t:CT02TimeZone a t:Case ;
+    t:add ( ex:position rt:asOf "2026-01-10T00:00:00"^^xsd:dateTime ) ;
+    t:rejects rt:Timestamp ;
+    t:remove ( ex:position rt:asOf "2026-01-10T00:00:00+00:00"^^xsd:dateTime ) .
+
+t:CT02ValidityEnd a t:Case ;
+    t:add ( ex:original rt:validTo "2026-01-05T00:00:00+00:00"^^xsd:dateTime ) ;
+    t:rejects rt:PointInTimeInputs ;
+    t:remove ( ex:original rt:validTo "2026-03-01T00:00:00+00:00"^^xsd:dateTime ) .
+
+t:CT03 a t:Case ;
+    t:add ( ex:original rt:evidenceClass rt:Claimed ) ;
+    t:rejects rt:MeasuredInput ;
+    t:remove ( ex:original rt:evidenceClass rt:Measured ) .
+
+t:CT04 a t:Case ;
+    t:add ( ex:p rt:value 0.0 ) ;
+    t:rejects rt:PositiveValue ;
+    t:remove ( ex:p rt:value 100.0 ) .
+
+t:CT04Absent a t:Case ;
+    t:rejects rt:PositiveValue ;
+    t:remove ( ex:p rt:value 100.0 ) .
+
+t:CT05 a t:Case ;
+    t:add ( ex:original rt:availability rt:Announced ) ;
+    t:rejects rt:CommercialInput ;
+    t:remove ( ex:original rt:availability rt:Commercial ) .
+
+t:CT06 a t:Case ;
+    t:add ( ex:p rt:quality 0.50 ) ;
+    t:rejects rt:QualityLatency ;
+    t:remove ( ex:p rt:quality 0.95 ) .
+
+t:CT06Latency a t:Case ;
+    t:add ( ex:p rt:latencyMs 101.0 ) ;
+    t:rejects rt:QualityLatency ;
+    t:remove ( ex:p rt:latencyMs 90.0 ) .
+
+t:CT07 a t:Case ;
+    t:rejects rt:BenchmarkEvidence ;
+    t:remove ( ex:p rt:evidence ex:original ) .
+
+t:CT08 a t:Case ;
+    t:add ( ex:position rt:asOf "2026-01-16T00:00:00+00:00"^^xsd:dateTime ) ;
+    t:rejects rt:PointInTimeInputs ;
+    t:remove ( ex:position rt:asOf "2026-01-10T00:00:00+00:00"^^xsd:dateTime ) .
+
+t:CT08Corrected a t:Case ;
+    t:add ( ex:position rt:asOf "2026-01-16T00:00:00+00:00"^^xsd:dateTime ),
+        ( ex:s rt:evidence ex:correction ),
+        ( ex:p rt:evidence ex:correction ),
+        ( ex:q rt:evidence ex:correction ) ;
+    t:remove ( ex:position rt:asOf "2026-01-10T00:00:00+00:00"^^xsd:dateTime ),
+        ( ex:s rt:evidence ex:original ),
+        ( ex:p rt:evidence ex:original ),
+        ( ex:q rt:evidence ex:original ) .
+
+t:CT08Deleted a t:Case ;
+    t:rejects rt:EvidencePredecessor ;
+    t:remove ( ex:original rdf:type rt:EvidenceRecord ) .
+
+t:CT09 a t:Case ;
+    t:add ( ex:position rdf:type rt:ScarcityPremiumObservation ) ;
+    t:rejects rt:AdvantageShape .
+
+t:CT10 a t:Case ;
+    t:add ( ex:position rt:denominator 101.0 ) ;
+    t:rejects rt:ExactOperands ;
+    t:remove ( ex:position rt:denominator 100.0 ) .
+
+t:CT10Best a t:Case ;
+    t:add ( ex:position rt:alternativeObservation ex:q ),
+        ( ex:position rt:denominator 90.0 ) ;
+    t:rejects rt:BestAlternative ;
+    t:remove ( ex:position rt:alternativeObservation ex:p ),
+        ( ex:position rt:denominator 100.0 ) .
+
+t:CT10Tie a t:Case ;
+    t:add ( ex:q rt:value 100.0 ) ;
+    t:remove ( ex:q rt:value 90.0 ) .
+
+t:CT11 a t:Case ;
+    t:add ( ex:counterexample rt:disposition rt:Proven ) ;
+    t:rejects rt:AssessmentDisposition ;
+    t:remove ( ex:counterexample rt:disposition rt:Contradicts ) .
+
+t:CT12 a t:Case ;
+    t:add ( ex:position rt:cohortVersion ex:cohort2 ) ;
+    t:rejects rt:CohortAsOf ;
+    t:remove ( ex:position rt:cohortVersion ex:cohort1 ) .
+
+t:CT12Stale a t:Case ;
+    t:add ( ex:cohort2 rt:effectiveAt "2026-01-03T00:00:00+00:00"^^xsd:dateTime ),
+        ( ex:cohort2 rt:publishedAt "2026-01-03T00:00:00+00:00"^^xsd:dateTime ) ;
+    t:rejects rt:CohortAsOf ;
+    t:remove ( ex:cohort2 rt:effectiveAt "2026-02-01T00:00:00+00:00"^^xsd:dateTime ),
+        ( ex:cohort2 rt:publishedAt "2026-02-01T00:00:00+00:00"^^xsd:dateTime ) .
+
+t:CT13 a t:Case ;
+    t:rejects rt:CohortCoverage ;
+    t:remove ( ex:position rt:coverageGap ex:unknown ) .
+
+t:CT13FalseGap a t:Case ;
+    t:add ( ex:position rt:coverageGap ex:other ) ;
+    t:rejects rt:EligibleCandidateCompleteness ;
+    t:remove ( ex:position rt:observedAlternative ex:q ) .
+
+t:CT13Omitted a t:Case ;
+    t:rejects rt:CohortCoverage ;
+    t:remove ( ex:position rt:observedAlternative ex:p ) .
+
+t:CT14 a t:Case ;
+    t:add ( ex:trend rt:protocol ex:otherMethod ) ;
+    t:rejects rt:SeriesCompatibility ;
+    t:remove ( ex:trend rt:protocol ex:method ) .
+
+t:fixture a t:Case .
