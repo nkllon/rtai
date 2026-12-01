@@ -1,0 +1,492 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rt: <https://github.com/nkllon/rtai#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+rt:AdvantageShape a sh:NodeShape ;
+    sh:not [ sh:or ( [ sh:class rt:ScarcityPremiumObservation ] [ sh:class rt:EcosystemPremiumObservation ] ) ] ;
+    sh:property [ sh:class rt:ComputeSystem ;
+            sh:path rt:coverageGap ],
+        [ sh:class rt:Workload ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:workload ],
+        [ sh:class rt:MeasurementProtocol ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:protocol ],
+        [ sh:in ( rt:Throughput rt:EnergyEfficiency rt:LifecycleCostEfficiency rt:ScalingEfficiency ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:metric ],
+        [ sh:class rt:CohortVersion ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:cohortVersion ],
+        [ sh:lessThanOrEquals rt:asOf ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:effectiveAt ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:asOf ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:PositiveDecimal ;
+            sh:path rt:numerator ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:PositiveDecimal ;
+            sh:path rt:denominator ],
+        [ sh:class rt:ComputeSystem ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:subjectSystem ],
+        [ sh:class rt:BenchmarkObservation ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:subjectObservation ],
+        [ sh:class rt:BenchmarkObservation ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:alternativeObservation ],
+        [ sh:class rt:BenchmarkObservation ;
+            sh:minCount 1 ;
+            sh:path rt:observedAlternative ],
+        rt:CommercialInput,
+        rt:MeasuredInput ;
+    sh:sparql rt:BestAlternative,
+        rt:CohortAsOf,
+        rt:CohortCoverage,
+        rt:ComparableInputs,
+        rt:EligibleCandidateCompleteness,
+        rt:ExactOperands,
+        rt:PointInTimeInputs,
+        rt:QualityLatency ;
+    sh:targetClass rt:RelativeAdvantageObservation .
+
+rt:AssessmentShape a sh:NodeShape ;
+    sh:property [ sh:class rt:Hypothesis ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:hypothesis ],
+        [ sh:class rt:EvidenceRecord ;
+            sh:minCount 1 ;
+            sh:path rt:evidence ],
+        rt:AssessmentDisposition ;
+    sh:targetClass rt:HypothesisAssessment .
+
+rt:BenchmarkShape a sh:NodeShape ;
+    sh:property [ sh:class rt:ComputeSystem ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:system ],
+        [ sh:class rt:Workload ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:workload ],
+        [ sh:class rt:MeasurementProtocol ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:protocol ],
+        [ sh:in ( rt:Throughput rt:EnergyEfficiency rt:LifecycleCostEfficiency rt:ScalingEfficiency ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:metric ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path rt:unit ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:quality ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:PositiveDecimal ;
+            sh:path rt:latencyMs ],
+        rt:BenchmarkEvidence,
+        rt:PositiveValue ;
+    sh:sparql [ sh:message "Use the declared metric unit and the evidence protocol." ;
+            sh:prefixes rt:Prefixes ;
+            sh:select """
+            SELECT $this WHERE {
+                $this rt:metric/rt:unit ?metricUnit ; rt:unit ?unit ;
+                    rt:protocol ?protocol ; rt:evidence/rt:protocol ?sourceProtocol .
+                FILTER (?unit != ?metricUnit || ?protocol != ?sourceProtocol)
+            }
+        """ ] ;
+    sh:targetClass rt:BenchmarkObservation .
+
+rt:CohortShape a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:class rt:Cohort ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:cohort ],
+        [ sh:class rt:ComputeSystem ;
+            sh:minCount 1 ;
+            sh:path rt:member ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:effectiveAt ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:publishedAt ] ;
+    sh:targetClass rt:CohortVersion .
+
+rt:EvidenceShape a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:in ( rt:Measured rt:Claimed rt:Inferred ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:evidenceClass ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:uncertainty ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path rt:sourceURI ],
+        [ sh:class rt:MeasurementProtocol ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:protocol ],
+        [ sh:lessThanOrEquals rt:publishedAt ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:observedAt ],
+        [ sh:lessThanOrEquals rt:ingestedAt ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:publishedAt ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:ingestedAt ],
+        [ sh:lessThan rt:validTo ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:validFrom ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:Timestamp ;
+            sh:path rt:validTo ],
+        [ sh:in ( rt:Announced rt:Experimental rt:Preview rt:Commercial ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:availability ],
+        rt:EvidencePredecessor ;
+    sh:sparql rt:CorrectionOrder ;
+    sh:targetClass rt:EvidenceRecord .
+
+rt:HypothesisShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:claim ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:falsifier ] ;
+    sh:targetClass rt:Hypothesis .
+
+rt:ObservationShape a sh:NodeShape ;
+    sh:property [ sh:class rt:EvidenceRecord ;
+            sh:minCount 1 ;
+            sh:path rt:evidence ] ;
+    sh:targetClass rt:Observation .
+
+rt:ProtocolShape a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:minQuality ],
+        [ sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node rt:PositiveDecimal ;
+            sh:path rt:maxLatencyMs ] ;
+    sh:targetClass rt:MeasurementProtocol .
+
+rt:ResearchProtocolShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:minCount 1 ;
+            sh:minInclusive 1 ;
+            sh:path rt:horizonQuarters ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:outcome ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:baseline ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:minLength 1 ;
+            sh:path rt:evaluationMethod ] ;
+    sh:targetClass rt:ResearchProtocol .
+
+rt:SeriesShape a sh:NodeShape ;
+    sh:property [ sh:class rt:RelativeAdvantageObservation ;
+            sh:minCount 1 ;
+            sh:path rt:point ],
+        [ sh:class rt:ComputeSystem ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:subjectSystem ],
+        [ sh:class rt:Workload ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:workload ],
+        [ sh:class rt:MeasurementProtocol ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:protocol ],
+        [ sh:class rt:Metric ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:metric ],
+        [ sh:class rt:CohortVersion ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path rt:cohortVersion ] ;
+    sh:sparql rt:SeriesCompatibility ;
+    sh:targetClass rt:TechnologicalAdvantageTimeSeries .
+
+rt:AssessmentDisposition a sh:PropertyShape ;
+    sh:in ( rt:Supports rt:Contradicts rt:Inconclusive ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:path rt:disposition .
+
+rt:BenchmarkEvidence a sh:PropertyShape ;
+    sh:class rt:EvidenceRecord ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:path rt:evidence .
+
+rt:BestAlternative a sh:SPARQLConstraint ;
+    sh:message "The selected alternative must be among the observed competitors and have maximal efficiency." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:alternativeObservation ?selected .
+            FILTER (
+                NOT EXISTS { $this rt:observedAlternative ?selected } ||
+                EXISTS {
+                    $this rt:observedAlternative/rt:value ?value .
+                    ?selected rt:value ?selectedValue .
+                    FILTER (?value > ?selectedValue)
+                }
+            )
+        }
+    """ .
+
+rt:CohortAsOf a sh:SPARQLConstraint ;
+    sh:message "Use the unique latest eligible version of the cohort as of the cutoff." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:cohortVersion ?version ; rt:effectiveAt ?when ; rt:asOf ?cutoff .
+            ?version rt:effectiveAt ?effective ; rt:publishedAt ?published ; rt:cohort ?cohort .
+            FILTER (
+                ?effective > ?when || ?published > ?cutoff ||
+                EXISTS {
+                    ?other rt:cohort ?cohort ; rt:effectiveAt ?later ; rt:publishedAt ?known .
+                    FILTER (?other != ?version && ?later >= ?effective && ?later <= ?when &&
+                        ?known <= ?cutoff)
+                }
+            )
+        }
+    """ .
+
+rt:CohortCoverage a sh:SPARQLConstraint ;
+    sh:message "Account for each rival exactly once as an observed alternative or an explicit coverage gap." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:cohortVersion ?version ; rt:subjectSystem ?subject ;
+                rt:subjectObservation/rt:system ?measuredSubject .
+            FILTER (
+                ?subject != ?measuredSubject ||
+                EXISTS { ?version rt:member ?subject } ||
+                EXISTS {
+                    $this (rt:observedAlternative/rt:system|rt:coverageGap) ?extra .
+                    FILTER NOT EXISTS { ?version rt:member ?extra }
+                } ||
+                EXISTS {
+                    ?version rt:member ?member .
+                    FILTER NOT EXISTS { $this (rt:observedAlternative/rt:system|rt:coverageGap) ?member }
+                } ||
+                EXISTS { $this rt:coverageGap ?gap ; rt:observedAlternative/rt:system ?gap } ||
+                EXISTS {
+                    $this rt:observedAlternative ?one, ?two .
+                    ?one rt:system ?system .
+                    ?two rt:system ?system .
+                    FILTER (?one != ?two)
+                }
+            )
+        }
+    """ .
+
+rt:CommercialInput a sh:PropertyShape ;
+    sh:in ( rt:Commercial ) ;
+    sh:path ( _:n9a8c04ebdde74640b5d1fce269508409b73 rt:evidence rt:availability ) .
+
+rt:ComparableInputs a sh:SPARQLConstraint ;
+    sh:message "Inputs must use the comparison's workload, metric and protocol revision." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:workload ?workload ; rt:protocol ?method ; rt:metric ?metric ;
+                (rt:subjectObservation|rt:observedAlternative) ?input .
+            ?input rt:workload ?iw ; rt:protocol ?ip ; rt:metric ?im .
+            FILTER (?iw != ?workload || ?ip != ?method || ?im != ?metric)
+        }
+    """ .
+
+rt:CorrectionOrder a sh:SPARQLConstraint ;
+    sh:message "A correction must be published later than its retained predecessor." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:supersedes/rt:publishedAt ?prior ; rt:publishedAt ?current .
+            FILTER (?current <= ?prior)
+        }
+    """ .
+
+rt:EligibleCandidateCompleteness a sh:SPARQLConstraint ;
+    sh:message "All eligible rival observations in this snapshot must be accounted for before selecting the best." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:cohortVersion/rt:member ?rival ; rt:workload ?workload ;
+                rt:protocol ?method ; rt:metric ?metric ; rt:asOf ?cutoff ; rt:effectiveAt ?when .
+            ?method rt:minQuality ?minimum ; rt:maxLatencyMs ?maximum .
+            ?candidate a rt:BenchmarkObservation ; rt:system ?rival ; rt:workload ?workload ;
+                rt:protocol ?method ; rt:metric ?metric ; rt:evidence ?record ;
+                rt:quality ?quality ; rt:latencyMs ?latency .
+            ?record rt:evidenceClass rt:Measured ; rt:availability rt:Commercial ;
+                rt:publishedAt ?published ; rt:observedAt ?observed ; rt:validFrom ?from ; rt:validTo ?to .
+            FILTER (?quality >= ?minimum && ?latency <= ?maximum && ?published <= ?cutoff &&
+                ?observed <= ?when && ?from <= ?when && ?when < ?to)
+            FILTER NOT EXISTS {
+                ?successor rt:supersedes+ ?record ; rt:publishedAt ?known ;
+                    rt:observedAt ?successorObserved ; rt:validFrom ?start ; rt:validTo ?end .
+                FILTER (?known <= ?cutoff && ?successorObserved <= ?when &&
+                    ?start <= ?when && ?when < ?end)
+            }
+            FILTER NOT EXISTS { $this rt:observedAlternative ?candidate }
+        }
+    """ .
+
+rt:EvidencePredecessor a sh:PropertyShape ;
+    sh:class rt:EvidenceRecord ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:path rt:supersedes .
+
+rt:ExactOperands a sh:SPARQLConstraint ;
+    sh:message "The exact operands must equal their respective measured values." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:numerator ?numerator ; rt:denominator ?denominator ;
+                rt:subjectObservation/rt:value ?subject ; rt:alternativeObservation/rt:value ?alternative .
+            FILTER (?numerator != ?subject || ?denominator != ?alternative)
+        }
+    """ .
+
+rt:MeasuredInput a sh:PropertyShape ;
+    sh:in ( rt:Measured ) ;
+    sh:path ( _:n9a8c04ebdde74640b5d1fce269508409b73 rt:evidence rt:evidenceClass ) .
+
+rt:PointInTimeInputs a sh:SPARQLConstraint ;
+    sh:message "Use published evidence valid at the effective time, with corrections selected as of the cutoff." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:asOf ?cutoff ; rt:effectiveAt ?when ;
+                (rt:subjectObservation|rt:observedAlternative)/rt:evidence ?record .
+            ?record rt:publishedAt ?published ; rt:observedAt ?observed ;
+                rt:validFrom ?from ; rt:validTo ?to .
+            FILTER (
+                ?published > ?cutoff || ?observed > ?when || ?from > ?when || ?when >= ?to ||
+                EXISTS {
+                    ?successor rt:supersedes+ ?record ; rt:publishedAt ?known ;
+                        rt:observedAt ?successorObserved ; rt:validFrom ?start ; rt:validTo ?end .
+                    FILTER (?known <= ?cutoff && ?successorObserved <= ?when &&
+                        ?start <= ?when && ?when < ?end)
+                }
+            )
+        }
+    """ .
+
+rt:PositiveValue a sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:node rt:PositiveDecimal ;
+    sh:path rt:value .
+
+rt:QualityLatency a sh:SPARQLConstraint ;
+    sh:message "Each input must meet the comparison protocol's quality and latency limits." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:protocol ?method ; (rt:subjectObservation|rt:observedAlternative) ?input .
+            ?method rt:minQuality ?min ; rt:maxLatencyMs ?max .
+            ?input rt:quality ?quality ; rt:latencyMs ?latency .
+            FILTER (?quality < ?min || ?latency > ?max)
+        }
+    """ .
+
+rt:SeriesCompatibility a sh:SPARQLConstraint ;
+    sh:message "A directly comparable series has fixed measurement semantics and unique effective times." ;
+    sh:prefixes rt:Prefixes ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rt:point ?point ; rt:subjectSystem ?subject ; rt:workload ?workload ;
+                rt:protocol ?method ; rt:metric ?metric ; rt:cohortVersion ?version .
+            ?point rt:subjectSystem ?s ; rt:workload ?w ; rt:protocol ?p ; rt:metric ?m ;
+                rt:cohortVersion ?v ; rt:effectiveAt ?when .
+            FILTER (
+                ?s != ?subject || ?w != ?workload || ?p != ?method || ?m != ?metric ||
+                ?v != ?version || EXISTS {
+                    $this rt:point ?other .
+                    ?other rt:effectiveAt ?when .
+                    FILTER (?other != ?point)
+                }
+            )
+        }
+    """ .
+
+rt:PositiveDecimal a sh:NodeShape ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive 0.0 .
+
+rt:Timestamp a sh:NodeShape ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+]00:00)$" .
+
+rt:Prefixes sh:declare [ sh:namespace "https://github.com/nkllon/rtai#"^^xsd:anyURI ;
+            sh:prefix "rt" ] .
+
+_:n9a8c04ebdde74640b5d1fce269508409b82 rdf:first rt:subjectObservation ;
+    rdf:rest ( rt:observedAlternative ) .
+
+_:n9a8c04ebdde74640b5d1fce269508409b73 sh:alternativePath _:n9a8c04ebdde74640b5d1fce269508409b82 .

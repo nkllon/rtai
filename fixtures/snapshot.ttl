@@ -1,0 +1,130 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix ex: <https://example.org/rtai/synthetic/> .
+@prefix rt: <https://github.com/nkllon/rtai#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:anotherTask a rt:Workload .
+
+ex:cohort2 a rt:CohortVersion ;
+    rt:cohort ex:cohort ;
+    rt:effectiveAt "2026-02-01T00:00:00Z"^^xsd:dateTime ;
+    rt:member ex:other,
+        ex:peer ;
+    rt:publishedAt "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+ex:correction a rt:EvidenceRecord ;
+    rt:availability rt:Commercial ;
+    rt:evidenceClass rt:Measured ;
+    rt:ingestedAt "2026-01-20T00:00:00Z"^^xsd:dateTime ;
+    rt:observedAt "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    rt:protocol ex:method ;
+    rt:publishedAt "2026-01-15T00:00:00Z"^^xsd:dateTime ;
+    rt:sourceURI ex:mock-correction ;
+    rt:supersedes ex:original ;
+    rt:uncertainty "Synthetic correction." ;
+    rt:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    rt:validTo "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+ex:counterexample a rt:HypothesisAssessment ;
+    rt:disposition rt:Contradicts ;
+    rt:evidence ex:original ;
+    rt:hypothesis rt:H06 .
+
+ex:otherMethod a rt:MeasurementProtocol ;
+    rt:maxLatencyMs 100.0 ;
+    rt:minQuality 0.90 .
+
+ex:snapshot dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+ex:trend a rt:TechnologicalAdvantageTimeSeries ;
+    rt:cohortVersion ex:cohort1 ;
+    rt:metric rt:Throughput ;
+    rt:point ex:position ;
+    rt:protocol ex:method ;
+    rt:subjectSystem ex:subject ;
+    rt:workload ex:task .
+
+ex:position a rt:RelativeAdvantageObservation ;
+    rt:alternativeObservation ex:p ;
+    rt:asOf "2026-01-10T00:00:00Z"^^xsd:dateTime ;
+    rt:cohortVersion ex:cohort1 ;
+    rt:coverageGap ex:unknown ;
+    rt:denominator 100.0 ;
+    rt:effectiveAt "2026-01-05T00:00:00Z"^^xsd:dateTime ;
+    rt:metric rt:Throughput ;
+    rt:numerator 150.0 ;
+    rt:observedAlternative ex:p,
+        ex:q ;
+    rt:protocol ex:method ;
+    rt:subjectObservation ex:s ;
+    rt:subjectSystem ex:subject ;
+    rt:workload ex:task .
+
+ex:q a rt:BenchmarkObservation ;
+    rt:evidence ex:original ;
+    rt:latencyMs 90.0 ;
+    rt:metric rt:Throughput ;
+    rt:protocol ex:method ;
+    rt:quality 0.95 ;
+    rt:system ex:other ;
+    rt:unit rt:UnitsPerSecond ;
+    rt:value 90.0 ;
+    rt:workload ex:task .
+
+ex:s a rt:BenchmarkObservation ;
+    rt:evidence ex:original ;
+    rt:latencyMs 80.0 ;
+    rt:metric rt:Throughput ;
+    rt:protocol ex:method ;
+    rt:quality 0.96 ;
+    rt:system ex:subject ;
+    rt:unit rt:UnitsPerSecond ;
+    rt:value 150.0 ;
+    rt:workload ex:task .
+
+ex:cohort a rt:Cohort .
+
+ex:cohort1 a rt:CohortVersion ;
+    rt:cohort ex:cohort ;
+    rt:effectiveAt "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    rt:member ex:other,
+        ex:peer,
+        ex:unknown ;
+    rt:publishedAt "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:p a rt:BenchmarkObservation ;
+    rt:evidence ex:original ;
+    rt:latencyMs 90.0 ;
+    rt:metric rt:Throughput ;
+    rt:protocol ex:method ;
+    rt:quality 0.95 ;
+    rt:system ex:peer ;
+    rt:unit rt:UnitsPerSecond ;
+    rt:value 100.0 ;
+    rt:workload ex:task .
+
+ex:unknown a rt:ComputeSystem .
+
+ex:other a rt:ComputeSystem .
+
+ex:peer a rt:ComputeSystem .
+
+ex:subject a rt:ComputeSystem .
+
+ex:original a rt:EvidenceRecord ;
+    rt:availability rt:Commercial ;
+    rt:evidenceClass rt:Measured ;
+    rt:ingestedAt "2026-01-20T00:00:00Z"^^xsd:dateTime ;
+    rt:observedAt "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    rt:protocol ex:method ;
+    rt:publishedAt "2026-01-02T00:00:00Z"^^xsd:dateTime ;
+    rt:sourceURI ex:mock-publication ;
+    rt:uncertainty "Synthetic measurement." ;
+    rt:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    rt:validTo "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+ex:task a rt:Workload .
+
+ex:method a rt:MeasurementProtocol ;
+    rt:maxLatencyMs 100.0 ;
+    rt:minQuality 0.90 .

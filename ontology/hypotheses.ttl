@@ -1,0 +1,48 @@
+@prefix rt: <https://github.com/nkllon/rtai#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+rt:H01 a rt:Hypothesis ;
+    rt:claim "Aggregate demand for AI computation continues expanding." ;
+    rt:falsifier "Comparable aggregate completed compute demand declines over a preregistered observation window after capacity and coverage adjustments." .
+
+rt:H02 a rt:Hypothesis ;
+    rt:claim "Supply expansion and buyer attrition reduce scarcity-driven pricing premiums." ;
+    rt:falsifier "Matched procurement cohorts show no meaningful premium contraction after increased capacity or reduced buyer participation, with technology and contract terms controlled." .
+
+rt:H03 a rt:Hypothesis ;
+    rt:claim "Technological innovation can replenish or increase pricing power." ;
+    rt:falsifier "Across a preregistered sample of commercially available generations with measured gains, matched realized pricing or margins show no material improvement after scarcity and costs are controlled." .
+
+rt:H04 a rt:Hypothesis ;
+    rt:claim "Competitive convergence erodes existing technological premiums." ;
+    rt:falsifier "Comparable workload gaps narrow while matched technology pricing premiums remain stable or expand after accounting for scarcity and switching costs." .
+
+rt:H05 a rt:Hypothesis ;
+    rt:claim "Ecosystem switching costs sustain pricing power independently of hardware performance." ;
+    rt:falsifier "At comparable hardware performance, measured switching burden has no incremental association with realized premiums in a preregistered controlled sample." .
+
+rt:H06 a rt:Hypothesis ;
+    rt:claim "Changes in relative technological advantage predict subsequent changes in supplier margins." ;
+    rt:evaluation rt:PredictiveValidationV01 ;
+    rt:falsifier "A walk-forward model with RTAI fails the preregistered improvement threshold against the baseline on held-out forecasts at the selected horizons." .
+
+rt:H07 a rt:Hypothesis ;
+    rt:claim "Falling compute costs stimulate additional computational demand." ;
+    rt:falsifier "A comparable exogenous drop in per-unit cost produces no measurable incremental realized workload volume over the preregistered window." .
+
+rt:H08 a rt:Hypothesis ;
+    rt:claim "Strategic competitive necessity partly drives AI infrastructure investment independently of demonstrated returns." ;
+    rt:falsifier "A preregistered investment sample shows no incremental explanatory power for strategic exposure after measured return expectations, capacity needs and demand are controlled." .
+
+rt:PredictiveValidationV01 a rt:ResearchProtocol ;
+    rt:baseline "Point-in-time historical margins, revenue growth, capital expenditures, and consensus estimates where licensed and available." ;
+    rt:evaluationMethod "Pre-register targets, time splits, loss, and minimum improvement before measuring. Compare like-for-like walk-forward forecasts on held-out periods at each horizon. Record failed or inconclusive results as such." ;
+    rt:horizonQuarters 1,
+        2,
+        4 ;
+    rt:outcome "customer substitution rate",
+        "earnings growth",
+        "generation-adjusted selling price",
+        "gross margin",
+        "operating margin",
+        "revenue per deployed unit" .
